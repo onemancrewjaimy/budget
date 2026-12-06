@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Vervang JAIMY_EMAIL en MANOUK_EMAIL door jullie echte e-mailadressen
+// (kleine letters, precies zoals in Firebase Authentication én src/config.ts).
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isMember() {
+      return request.auth != null
+        && request.auth.token.email in ['producedbyjaimy@gmail.com', 'manoukuittenbogaard@gmail.com'];
+    }
+
+    match /households/{householdId} {
+      allow read, write: if isMember();
+
+      match /{subcollection}/{docId} {
+        allow read, write: if isMember();
+      }
+    }
+
+    // Al het andere is verboden.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
