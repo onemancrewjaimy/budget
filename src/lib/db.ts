@@ -16,15 +16,59 @@ import { round2 } from './calc';
 import { AppError } from './errors';
 import { db } from './firebase';
 import { formatEuro, todayISO } from './format';
-import type { Expense, FixedCost, Income, Person, SavingsGoal, WithoutId } from './types';
+import type { Expense, FixedCost, IncomeSource, Person, SavingsGoal, WithoutId } from './types';
 
 export const householdRef = () => doc(db, 'households', HOUSEHOLD_ID);
 const col = (name: string) => collection(db, 'households', HOUSEHOLD_ID, name);
 
-/* ---------- Huishouden ---------- */
+/* ---------- Inkomen ---------- */
 
-export async function updateIncome(income: Income): Promise<void> {
-  await setDoc(householdRef(), { income: { jaimy: round2(income.jaimy), manouk: round2(income.manouk) } }, { merge: true });
+export async function saveIncomeSource(id: string | null, data: WithoutId<IncomeSource>): Promise<void> {
+  // Firestore accepteert geen undefined-velden
+  const clean = Object.fromEntries(
+    Object.entries({ ...data, amount: round2(data.amount) }).filter(([, v]) => v !== undefined),
+  );
+  if (id) await setDoc(doc(col('incomes'), id), clean);
+  else await addDoc(col('incomes'), { ...clean, createdAt: Date.now() });
+}
+
+export async function deleteIncomeSource(id: string): Promise<void> {
+  await deleteDoc(doc(col('incomes'), id));
+}
+
+export async function setIncomeStatus(id: string, status: IncomeSource['status']): Promise<void> {
+  await updateDoc(doc(col('incomes'), id), { status });
+}
+
+/**
+ * Eenmalig: het vaste V1-inkomen omzetten naar terugkerende inkomstenbronnen.
+ * Zonder startmaand, zodat ook eerdere maanden hetzelfde inkomen blijven tonen.
+ * In een transactie, zodat het maar één keer gebeurt als jullie allebei tegelijk inloggen.
+ */
+export async function migrateLegacyIncome(): Promise<void> {
+  const ref = householdRef();
+  await runTransaction(db, async (tx) => {
+    const snap = await tx.get(ref);
+    if (!snap.exists()) return;
+    const d = snap.data();
+    if (d.incomeMigrated) return;
+    for (const person of ['jaimy', 'manouk'] as Person[]) {
+      const amount = round2(Number(d.income?.[person]) || 0);
+      if (amount <= 0) continue;
+      tx.set(doc(col('incomes')), {
+        person,
+        name: 'Vast inkomen',
+        amount,
+        vat: false,
+        kind: 'recurring',
+        frequency: 'maand',
+        dayOfMonth: 25,
+        active: true,
+        createdAt: Date.now(),
+      });
+    }
+    tx.update(ref, { incomeMigrated: true });
+  });
 }
 
 /* ---------- Vaste lasten ---------- */

@@ -1,8 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { onSnapshot, serverTimestamp, setDoc } from 'firebase/firestore';
 import { ALLOWED_EMAILS, HOUSEHOLD_ID, personForEmail } from '../config';
-import { householdRef } from '../lib/db';
-import type { Deposit, Expense, FixedCost, Household, Person, SavingsGoal } from '../lib/types';
+import { householdRef, migrateLegacyIncome } from '../lib/db';
+import type { Deposit, Expense, FixedCost, Household, IncomeSource, Person, SavingsGoal } from '../lib/types';
 import { useAuth } from './useAuth';
 import { useCollection } from './useCollection';
 
@@ -12,6 +12,7 @@ interface HouseholdContextValue {
   goals: SavingsGoal[];
   deposits: Deposit[];
   expenses: Expense[];
+  incomes: IncomeSource[];
   loading: boolean;
   error: unknown;
   /** De ingelogde persoon */
@@ -40,6 +41,7 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
           setHousehold({
             members: Array.isArray(d.members) ? d.members : [],
             income: { jaimy: Number(d.income?.jaimy) || 0, manouk: Number(d.income?.manouk) || 0 },
+            incomeMigrated: d.incomeMigrated === true,
           });
           setDocError(null);
           setDocLoading(false);
@@ -49,6 +51,7 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
           setDoc(ref, {
             members: ALLOWED_EMAILS,
             income: { jaimy: 0, manouk: 0 },
+            incomeMigrated: true,
             createdAt: serverTimestamp(),
           }).catch((e) => {
             creating.current = false;
@@ -69,6 +72,18 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
   const goals = useCollection<SavingsGoal>(enabled ? `${base}/savingsGoals` : null);
   const deposits = useCollection<Deposit>(enabled ? `${base}/deposits` : null);
   const expenses = useCollection<Expense>(enabled ? `${base}/expenses` : null);
+  const incomes = useCollection<IncomeSource>(enabled ? `${base}/incomes` : null);
+
+  // V1 → V2: vast inkomen één keer omzetten naar terugkerende inkomstenbronnen.
+  const migrating = useRef(false);
+  useEffect(() => {
+    if (!household || household.incomeMigrated || migrating.current) return;
+    migrating.current = true;
+    migrateLegacyIncome().catch((e) => {
+      migrating.current = false;
+      setDocError(e);
+    });
+  }, [household]);
 
   const value = useMemo<HouseholdContextValue>(
     () => ({
@@ -77,11 +92,12 @@ export function HouseholdProvider({ children }: { children: ReactNode }) {
       goals: goals.data,
       deposits: deposits.data,
       expenses: expenses.data,
-      loading: docLoading || fixed.loading || goals.loading || deposits.loading || expenses.loading,
-      error: docError || fixed.error || goals.error || deposits.error || expenses.error || null,
+      incomes: incomes.data,
+      loading: docLoading || fixed.loading || goals.loading || deposits.loading || expenses.loading || incomes.loading,
+      error: docError || fixed.error || goals.error || deposits.error || expenses.error || incomes.error || null,
       me: personForEmail(user?.email) ?? 'jaimy',
     }),
-    [household, fixed, goals, deposits, expenses, docLoading, docError, user],
+    [household, fixed, goals, deposits, expenses, incomes, docLoading, docError, user],
   );
 
   return <HouseholdContext.Provider value={value}>{children}</HouseholdContext.Provider>;

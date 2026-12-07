@@ -6,6 +6,7 @@ import type {
   FixedCategory,
   FixedCost,
   Income,
+  IncomeSource,
   Payer,
   Person,
   SavingsGoal,
@@ -54,6 +55,121 @@ export function daysInMonth(year: number, month: number): number {
 }
 
 /* ---------- Inkomen ---------- */
+
+export const VAT_RATE = 0.21;
+
+/** Bedrag dat als inkomen telt (zonder btw als die apart gezet wordt). */
+export function netAmount(src: Pick<IncomeSource, 'amount' | 'vat'>): number {
+  return src.vat ? round2(src.amount / (1 + VAT_RATE)) : round2(src.amount);
+}
+
+export function vatAmount(src: Pick<IncomeSource, 'amount' | 'vat'>): number {
+  return src.vat ? round2(src.amount - netAmount(src)) : 0;
+}
+
+export function toYearMonthKey(ym: YearMonth): string {
+  return monthPrefix(ym);
+}
+
+function ymIndex(ym: YearMonth): number {
+  return ym.year * 12 + ym.month;
+}
+
+function keyIndex(key: string | undefined): number | null {
+  const m = /^(\d{4})-(\d{2})/.exec(key ?? '');
+  return m ? Number(m[1]) * 12 + Number(m[2]) - 1 : null;
+}
+
+/** Hoeveel een terugkerende bron in een maand oplevert (zonder btw). */
+export function recurringAmountInMonth(src: IncomeSource, ym: YearMonth): number {
+  if (src.kind !== 'recurring' || src.active === false) return 0;
+  const start = keyIndex(src.startMonth);
+  const idx = ymIndex(ym);
+  if (start !== null && idx < start) return 0;
+  const net = netAmount(src);
+  switch (src.frequency ?? 'maand') {
+    case 'week':
+      return round2((net * 52) / 12);
+    case 'kwartaal':
+      return start === null || (idx - start) % 3 === 0 ? net : 0;
+    default:
+      return net;
+  }
+}
+
+export function onceInMonth(sources: IncomeSource[], ym: YearMonth): IncomeSource[] {
+  const prefix = monthPrefix(ym);
+  return sources.filter((s) => s.kind === 'once' && s.date?.startsWith(prefix));
+}
+
+export function recurringSources(sources: IncomeSource[]): IncomeSource[] {
+  return sources
+    .filter((s) => s.kind === 'recurring')
+    .sort((a, b) => Number(b.active !== false) - Number(a.active !== false) || (a.dayOfMonth ?? 1) - (b.dayOfMonth ?? 1));
+}
+
+export interface IncomeMonth {
+  total: number;
+  recurring: number;
+  once: number;
+  received: number;
+  expected: number;
+  /** Btw die apart gezet moet worden */
+  vat: number;
+  openInvoices: number;
+  byPerson: Income;
+}
+
+/** Inkomen van een maand: terugkerende bronnen + facturen in die maand. */
+export function incomeForMonth(sources: IncomeSource[], ym: YearMonth, today = new Date()): IncomeMonth {
+  const byPerson: Income = { jaimy: 0, manouk: 0 };
+  let recurring = 0;
+  let once = 0;
+  let received = 0;
+  let vat = 0;
+  let openInvoices = 0;
+  const current = currentYearMonth(today);
+  const isPast = ymIndex(ym) < ymIndex(current);
+  const isCurrent = isSameYearMonth(ym, current);
+
+  for (const src of sources) {
+    if (src.kind === 'recurring') {
+      const value = recurringAmountInMonth(src, ym);
+      if (value <= 0) continue;
+      recurring += value;
+      byPerson[src.person] += value;
+      if (src.vat) vat += round2(value * VAT_RATE);
+      const day = effectiveDay(src.dayOfMonth ?? 1, ym.year, ym.month);
+      if (isPast || (isCurrent && (src.frequency === 'week' || day <= today.getDate()))) received += value;
+    }
+  }
+  for (const src of onceInMonth(sources, ym)) {
+    const value = netAmount(src);
+    once += value;
+    byPerson[src.person] += value;
+    vat += vatAmount(src);
+    if (src.status === 'betaald') received += value;
+    else openInvoices += 1;
+  }
+  const total = round2(recurring + once);
+  return {
+    total,
+    recurring: round2(recurring),
+    once: round2(once),
+    received: round2(received),
+    expected: round2(total - received),
+    vat: round2(vat),
+    openInvoices,
+    byPerson: { jaimy: round2(byPerson.jaimy), manouk: round2(byPerson.manouk) },
+  };
+}
+
+export function incomeFrequencyLabel(src: IncomeSource): string {
+  const f = src.frequency ?? 'maand';
+  if (f === 'week') return 'Wekelijks';
+  const day = `de ${src.dayOfMonth ?? 1}e`;
+  return f === 'kwartaal' ? `Per kwartaal · ${day}` : `Maandelijks · ${day}`;
+}
 
 export function totalIncome(income: Income): number {
   return sum([income.jaimy, income.manouk]);

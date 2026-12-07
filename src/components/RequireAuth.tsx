@@ -8,7 +8,7 @@ import { Button } from './ui';
 
 export function FullScreenLoader() {
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-bg" aria-busy="true">
+    <div className="flex min-h-dvh flex-col items-center justify-center gap-6" aria-busy="true">
       <div className="animate-pulse">
         <Logo size="lg" />
       </div>
@@ -26,8 +26,8 @@ export function RequireAuth({ children }: { children: ReactNode }) {
 
   if (!isAllowedEmail(user.email)) {
     return (
-      <div className="flex min-h-dvh items-center justify-center bg-bg px-4">
-        <div className="w-full max-w-sm rounded-[28px] border border-line bg-card p-7 text-center">
+      <div className="flex min-h-dvh items-center justify-center px-4">
+        <div className="w-full max-w-sm glass rounded-[28px] p-7 text-center">
           <div className="flex justify-center">
             <Logo />
           </div>

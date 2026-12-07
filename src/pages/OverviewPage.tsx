@@ -2,20 +2,20 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { IconChevronRight } from '../components/Icons';
 import { MonthPicker } from '../components/MonthPicker';
-import { Avatar, Card, CardTitle, Dot, PageHeader, PageSkeleton, ProgressBar, ProgressRing } from '../components/ui';
-import { PEOPLE, PERSONS } from '../config';
+import { Card, CardTitle, Dot, PageHeader, PageSkeleton, ProgressBar, ProgressRing } from '../components/ui';
 import { useHousehold } from '../hooks/useHousehold';
 import {
   categoryBreakdown,
   currentYearMonth,
   expensesForMonth,
   goalProgress,
+  incomeForMonth,
   monthSummary,
   percentOf,
   sortGoals,
   upcomingFixedCosts,
 } from '../lib/calc';
-import { CATEGORY_META, PAYER_LABEL } from '../lib/categories';
+import { CATEGORY_META, goalColor, PAYER_LABEL } from '../lib/categories';
 import { formatEuro, formatMonthName, formatPercent, formatRelativeShort, formatShortMonth } from '../lib/format';
 
 function MoreLink({ to, children }: { to: string; children: string }) {
@@ -29,7 +29,8 @@ function MoreLink({ to, children }: { to: string; children: string }) {
 export default function OverviewPage() {
   const h = useHousehold();
   const [ym, setYm] = useState(currentYearMonth);
-  const income = h.household?.income ?? { jaimy: 0, manouk: 0 };
+  const incomeMonth = useMemo(() => incomeForMonth(h.incomes, ym), [h.incomes, ym]);
+  const income = incomeMonth.byPerson;
 
   const monthExpenses = useMemo(() => expensesForMonth(h.expenses, ym), [h.expenses, ym]);
   const summary = useMemo(
@@ -45,62 +46,68 @@ export default function OverviewPage() {
   const monthName = formatMonthName(ym.year, ym.month);
   const negative = summary.remaining < 0;
   const breakdownTotal = slices.reduce((a, s) => a + s.amount, 0);
+  const bar = [
+    { key: 'fixed', label: 'Vaste lasten', value: summary.fixed, color: '#F2611D' },
+    { key: 'savings', label: 'Sparen', value: summary.savings, color: '#F4D9BF' },
+    { key: 'spent', label: 'Uitgaven', value: summary.spent, color: '#8E8A84' },
+    { key: 'free', label: 'Over', value: Math.max(0, summary.remaining), color: 'rgba(255,255,255,0.1)' },
+  ];
 
   return (
     <div>
       <PageHeader title="Overzicht" action={<MonthPicker value={ym} onChange={setYm} />} />
 
       {/* Hero: nog over */}
-      <section className="rounded-[28px] bg-primary p-6 text-white md:p-8">
-        <p className="text-[15px] text-white/75">{negative ? `Tekort in ${monthName}` : `Nog over in ${monthName}`}</p>
-        <p className={`tabular mt-1 font-display text-[44px] font-bold leading-none md:text-[56px] ${negative ? 'text-tint' : ''}`}>
+      <section className="glass rounded-[28px] p-6 md:p-8">
+        <p className="text-[15px] text-muted">{negative ? `Tekort in ${monthName}` : `Nog over in ${monthName}`}</p>
+        <p className={`tabular mt-1 font-display text-[48px] font-bold leading-none tracking-tight md:text-[60px] ${negative ? 'text-danger' : ''}`}>
           {formatEuro(summary.remaining)}
         </p>
-        <ProgressBar
-          className="mt-6 h-3"
-          value={summary.usedRatio}
-          color="#E9A178"
-          track="rgba(255,255,255,0.16)"
-          label="Deel van het inkomen dat vastligt of uitgegeven is"
-        />
-        <p className="mt-2.5 text-sm text-white/75">
-          {formatEuro(summary.committed)} van {formatEuro(summary.income)} vastgelegd of uitgegeven
-        </p>
-        <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-white/15 pt-5 text-sm">
-          <div>
-            <dt className="text-white/65">Vaste lasten</dt>
-            <dd className="tabular mt-0.5 font-semibold">{formatEuro(summary.fixed)}</dd>
-          </div>
-          <div>
-            <dt className="text-white/65">Sparen</dt>
-            <dd className="tabular mt-0.5 font-semibold">{formatEuro(summary.savings)}</dd>
-          </div>
-          <div>
-            <dt className="text-white/65">Uitgaven</dt>
-            <dd className="tabular mt-0.5 font-semibold">{formatEuro(summary.spent)}</dd>
-          </div>
+        <div className="mt-6 flex h-2.5 gap-1" role="img" aria-label="Verdeling van het inkomen over vaste lasten, sparen, uitgaven en wat over is">
+          {bar.map((b) => (
+            <div key={b.key} className="h-full rounded-full transition-[flex-grow] duration-500" style={{ flexGrow: b.value, flexBasis: 0, background: b.color }} />
+          ))}
+        </div>
+        <dl className="mt-5 grid grid-cols-3 gap-3 text-sm">
+          {bar
+            .filter((b) => b.key !== 'free')
+            .map((b) => (
+              <div key={b.key}>
+                <dt className="flex items-center gap-1.5 text-[13px] text-muted">
+                  <Dot color={b.color} className="h-2 w-2" />
+                  {b.label}
+                </dt>
+                <dd className="tabular mt-0.5 font-display text-lg font-bold">{formatEuro(b.value)}</dd>
+              </div>
+            ))}
         </dl>
       </section>
 
       <div className="mt-4 grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardTitle>Inkomen</CardTitle>
+        <Link to="/inkomen" className="glass block rounded-[26px] p-5 transition-colors hover:bg-white/[0.08] md:p-6">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h2 className="text-sm font-semibold text-muted">Inkomen {monthName}</h2>
+            {incomeMonth.openInvoices > 0 ? (
+              <span className="rounded-full bg-primary px-2.5 py-1 text-[12px] font-semibold text-on-primary">
+                {incomeMonth.openInvoices === 1 ? '1 factuur open' : `${incomeMonth.openInvoices} facturen open`}
+              </span>
+            ) : (
+              <IconChevronRight className="h-4 w-4 text-muted" />
+            )}
+          </div>
           <p className="tabular font-display text-3xl font-bold">{formatEuro(summary.income)}</p>
-          <ul className="mt-4 space-y-2.5">
-            {PERSONS.map((p) => (
-              <li key={p} className="flex items-center gap-3 text-sm">
-                <Avatar person={p} size="sm" />
-                <span className="flex-1">{PEOPLE[p].name}</span>
-                <span className="tabular font-semibold">{formatEuro(income[p])}</span>
-              </li>
-            ))}
-          </ul>
-          {summary.income === 0 && (
-            <Link to="/instellingen" className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline">
-              Vul jullie inkomen in
-            </Link>
-          )}
-        </Card>
+          <div className="mt-4 grid grid-cols-2 gap-2 text-[13px]">
+            <div className="rounded-2xl bg-white/[0.05] px-3 py-2.5">
+              <span className="text-muted">Terugkerend</span>
+              <p className="tabular mt-0.5 font-display text-base font-bold">{formatEuro(incomeMonth.recurring)}</p>
+            </div>
+            <div className="rounded-2xl bg-white/[0.05] px-3 py-2.5">
+              <span className="text-muted">Klanten</span>
+              <p className="tabular mt-0.5 font-display text-base font-bold">{formatEuro(incomeMonth.once)}</p>
+            </div>
+          </div>
+          {summary.income === 0 && <p className="mt-3 text-sm font-medium text-primary">Voeg jullie inkomsten toe</p>}
+        </Link>
 
         <Card>
           <CardTitle action={<MoreLink to="/vaste-lasten">Bekijk</MoreLink>}>Vaste lasten</CardTitle>
@@ -118,7 +125,7 @@ export default function OverviewPage() {
           <ProgressBar
             className="mt-4"
             value={summary.income > 0 ? summary.spent / summary.income : 0}
-            color="#E9A178"
+            color="#8E8A84"
             label="Uitgaven als deel van inkomen"
           />
         </Card>
@@ -197,7 +204,7 @@ export default function OverviewPage() {
             <ul className="space-y-4">
               {goals.map((g) => (
                 <li key={g.id} className="flex items-center gap-4">
-                  <ProgressRing value={goalProgress(g)} size={56} stroke={7} color={g.color}>
+                  <ProgressRing value={goalProgress(g)} size={56} stroke={7} color={goalColor(g.color)}>
                     <span className="text-xs font-semibold">{formatPercent(goalProgress(g) * 100)}</span>
                   </ProgressRing>
                   <div className="min-w-0 flex-1">

@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { GOAL_COLORS } from '../lib/categories';
+import { GOAL_COLORS, goalColor } from '../lib/categories';
 import { deleteGoal, saveGoal } from '../lib/db';
 import { errorMessage } from '../lib/errors';
 import { parseAmount, toInputAmount } from '../lib/format';
@@ -24,7 +24,7 @@ export function GoalSheet({ open, onClose, goal }: { open: boolean; onClose: () 
     setGoalAmount(toInputAmount(goal?.goalAmount));
     setSavedAmount(toInputAmount(goal?.savedAmount));
     setMonthly(toInputAmount(goal?.monthlyAmount));
-    setColor(goal?.color ?? GOAL_COLORS[0]);
+    setColor(goalColor(goal?.color));
     setError(null);
     setBusy(false);
   }, [open, goal]);
@@ -88,9 +88,9 @@ export function GoalSheet({ open, onClose, goal }: { open: boolean; onClose: () 
                   aria-label={`Kleur ${c}`}
                   onClick={() => setColor(c)}
                   className="flex h-11 w-11 items-center justify-center rounded-full border-2 transition"
-                  style={{ background: c, borderColor: color === c ? '#1E2622' : 'transparent' }}
+                  style={{ background: c, borderColor: color === c ? '#F4F2EF' : 'transparent' }}
                 >
-                  {color === c && <IconCheck className="h-5 w-5 text-white" />}
+                  {color === c && <IconCheck className="h-5 w-5 text-[#141517]" />}
                 </button>
               ))}
             </div>
@@ -98,7 +98,7 @@ export function GoalSheet({ open, onClose, goal }: { open: boolean; onClose: () 
           {error && <ErrorBanner message={error} />}
           <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center">
             {goal && (
-              <Button variant="ghost" onClick={() => setConfirmOpen(true)} disabled={busy} className="text-[#B4482F] sm:mr-auto">
+              <Button variant="ghost" onClick={() => setConfirmOpen(true)} disabled={busy} className="text-danger sm:mr-auto">
                 <IconTrash /> Verwijderen
               </Button>
             )}

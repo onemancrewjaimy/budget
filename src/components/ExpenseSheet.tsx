@@ -109,7 +109,7 @@ export function ExpenseSheet({
           {error && <ErrorBanner message={error} />}
           <div className="flex flex-col-reverse gap-3 pt-1 sm:flex-row sm:items-center">
             {expense && (
-              <Button variant="ghost" onClick={() => setConfirmOpen(true)} disabled={busy} className="text-[#B4482F] sm:mr-auto">
+              <Button variant="ghost" onClick={() => setConfirmOpen(true)} disabled={busy} className="text-danger sm:mr-auto">
                 <IconTrash /> Verwijderen
               </Button>
             )}

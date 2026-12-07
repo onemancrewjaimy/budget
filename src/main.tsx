@@ -8,7 +8,7 @@ import './index.css';
 function ConfigMissing() {
   return (
     <div className="flex min-h-dvh items-center justify-center bg-bg px-4">
-      <div className="w-full max-w-md rounded-[28px] border border-line bg-card p-7">
+      <div className="w-full max-w-md glass rounded-[28px] p-7">
         <Logo />
         <h1 className="mt-6 font-display text-2xl font-bold">Firebase is nog niet ingesteld</h1>
         <p className="mt-2 text-[15px] text-muted">

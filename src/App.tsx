@@ -6,6 +6,7 @@ import { AuthProvider } from './hooks/useAuth';
 import { HouseholdProvider } from './hooks/useHousehold';
 import ExpensesPage from './pages/ExpensesPage';
 import FixedCostsPage from './pages/FixedCostsPage';
+import IncomePage from './pages/IncomePage';
 import LoginPage from './pages/LoginPage';
 import OverviewPage from './pages/OverviewPage';
 import SavingsPage from './pages/SavingsPage';
@@ -29,6 +30,7 @@ export default function App() {
             }
           >
             <Route index element={<OverviewPage />} />
+            <Route path="inkomen" element={<IncomePage />} />
             <Route path="vaste-lasten" element={<FixedCostsPage />} />
             <Route path="sparen" element={<SavingsPage />} />
             <Route path="uitgaven" element={<ExpensesPage />} />

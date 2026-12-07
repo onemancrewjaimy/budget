@@ -11,7 +11,7 @@ export function cx(...classes: (string | false | null | undefined)[]): string {
 /* ---------- Kaarten ---------- */
 
 export function Card({ children, className }: { children: ReactNode; className?: string }) {
-  return <section className={cx('rounded-[24px] border border-line bg-card p-5 md:p-6', className)}>{children}</section>;
+  return <section className={cx('glass rounded-[26px] p-5 md:p-6', className)}>{children}</section>;
 }
 
 export function CardTitle({ children, action }: { children: ReactNode; action?: ReactNode }) {
@@ -40,11 +40,11 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
 type ButtonVariant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'light';
 
 const buttonVariants: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-white hover:bg-primary-dark',
+  primary: 'bg-primary text-on-primary hover:bg-primary-dark',
   secondary: 'border border-line bg-card text-ink hover:border-ink/30',
   ghost: 'text-muted hover:bg-line/50 hover:text-ink',
-  danger: 'bg-[#B4482F] text-white hover:bg-[#953A25]',
-  light: 'bg-tint text-ink hover:bg-[#F4D5C0]',
+  danger: 'bg-[#D64532] text-white hover:bg-[#B93A29]',
+  light: 'bg-tint text-ink hover:bg-primary/25',
 };
 
 export function Button({
@@ -106,7 +106,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const inputClass =
-  'block w-full min-h-12 rounded-2xl border border-line bg-bg px-4 text-base text-ink placeholder:text-muted/60 outline-none transition focus:border-primary focus:bg-card focus:ring-2 focus:ring-primary/15';
+  'block w-full min-h-12 rounded-2xl border border-line bg-white/[0.06] px-4 text-base text-ink placeholder:text-muted/70 outline-none transition focus:border-primary focus:bg-white/[0.09] focus:ring-2 focus:ring-primary/20';
 
 export function TextInput({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cx(inputClass, className)} {...rest} />;
@@ -158,7 +158,7 @@ export function Segmented<T extends string>({
   ariaLabel?: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={ariaLabel} className="flex gap-1 rounded-full border border-line bg-bg p-1">
+    <div role="radiogroup" aria-label={ariaLabel} className="flex gap-1 rounded-full border border-line bg-black/30 p-1">
       {options.map((o) => (
         <button
           key={o.value}
@@ -168,7 +168,7 @@ export function Segmented<T extends string>({
           onClick={() => onChange(o.value)}
           className={cx(
             'inline-flex min-h-10 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-full px-3 text-sm font-medium transition-colors',
-            value === o.value ? 'bg-primary text-white' : 'text-muted hover:text-ink',
+            value === o.value ? 'bg-white/[0.14] font-semibold text-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.1)]' : 'text-muted hover:text-ink',
           )}
         >
           {o.label}
@@ -202,12 +202,12 @@ export function ChipGroup<T extends string>({
             onClick={() => onChange(o.value)}
             className={cx(
               'inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-medium transition-colors',
-              active ? 'border-primary bg-primary text-white' : 'border-line bg-card text-ink hover:border-ink/30',
+              active ? 'border-primary bg-primary/15 text-[#FFB089]' : 'border-line bg-white/[0.05] text-ink hover:border-ink/30',
             )}
           >
             {o.color && (
               <span
-                className={cx('h-2.5 w-2.5 rounded-full', active && 'ring-2 ring-white/70')}
+                className={cx('h-2.5 w-2.5 rounded-full', active && 'ring-2 ring-[#FFB089]/60')}
                 style={{ background: o.color }}
               />
             )}
@@ -272,8 +272,8 @@ export function AvatarPair({ size }: { size?: 'sm' | 'md' }) {
 
 export function ProgressBar({
   value,
-  color = '#2F5D4A',
-  track = '#EFE9DF',
+  color = '#F2611D',
+  track = 'rgba(255,255,255,0.1)',
   className,
   label,
 }: {
@@ -303,7 +303,7 @@ export function ProgressRing({
   value,
   size = 96,
   stroke = 10,
-  color = '#2F5D4A',
+  color = '#F2611D',
   children,
 }: {
   value: number;
@@ -318,7 +318,7 @@ export function ProgressRing({
   return (
     <div className="relative shrink-0" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="-rotate-90" aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="#EFE9DF" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth={stroke} />
         <circle
           cx={size / 2}
           cy={size / 2}
@@ -359,8 +359,8 @@ export function PageSkeleton() {
 export function ErrorBanner({ error, message }: { error?: unknown; message?: string }) {
   if (!error && !message) return null;
   return (
-    <div role="alert" className="flex items-start gap-3 rounded-2xl border border-[#E9C3B2] bg-tint px-4 py-3 text-sm text-ink">
-      <IconAlert className="mt-0.5 h-5 w-5 shrink-0 text-[#B4482F]" />
+    <div role="alert" className="flex items-start gap-3 rounded-2xl border border-danger/35 bg-danger/10 px-4 py-3 text-sm text-ink">
+      <IconAlert className="mt-0.5 h-5 w-5 shrink-0 text-danger" />
       <span>{message ?? errorMessage(error)}</span>
     </div>
   );
