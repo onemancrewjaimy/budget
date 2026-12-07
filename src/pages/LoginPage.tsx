@@ -51,7 +51,7 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-bg px-4 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
+    <div className="flex min-h-dvh items-center justify-center px-4 pb-[env(safe-area-inset-bottom)] pt-[env(safe-area-inset-top)]">
       <div className="w-full max-w-sm py-10">
         <div className="mb-8 flex flex-col items-center text-center">
           <Logo size="lg" />
@@ -61,7 +61,7 @@ export default function LoginPage() {
           <p className="mt-3 text-[15px] text-muted">Het gedeelde budget van Jaimy &amp; Manouk</p>
         </div>
 
-        <form onSubmit={submit} noValidate className="space-y-5 rounded-[28px] border border-line bg-card p-6 md:p-7">
+        <form onSubmit={submit} noValidate className="space-y-5 glass rounded-[28px] p-6 md:p-7">
           <h1 className="font-display text-2xl font-bold">{mode === 'login' ? 'Inloggen' : 'Wachtwoord vergeten'}</h1>
           {mode === 'reset' && (
             <p className="-mt-2 text-sm text-muted">Vul je e-mailadres in, dan sturen we je een link om een nieuw wachtwoord in te stellen.</p>
@@ -89,7 +89,7 @@ export default function LoginPage() {
           )}
           {error && <ErrorBanner message={error} />}
           {info && (
-            <div role="status" className="flex items-start gap-3 rounded-2xl bg-[#E3EDE6] px-4 py-3 text-sm">
+            <div role="status" className="flex items-start gap-3 rounded-2xl bg-[rgb(143_209_158/0.14)] px-4 py-3 text-sm">
               <IconCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
               <span>{info}</span>
             </div>

@@ -14,12 +14,14 @@ import {
 } from '../components/ui';
 import { PEOPLE, PERSONS } from '../config';
 import { useHousehold } from '../hooks/useHousehold';
+import { goalColor } from '../lib/categories';
 import {
   currentYearMonth,
   depositsByPerson,
   depositsForGoal,
   goalEta,
   goalProgress,
+  incomeForMonth,
   monthlySavingsTotal,
   sortGoals,
   splitMonthlySavings,
@@ -41,7 +43,7 @@ export default function SavingsPage() {
   const [money, setMoney] = useState<{ goal: SavingsGoal | null; direction: 'in' | 'out' }>({ goal: null, direction: 'in' });
 
   const goals = useMemo(() => sortGoals(h.goals), [h.goals]);
-  const income = h.household?.income ?? { jaimy: 0, manouk: 0 };
+  const income = useMemo(() => incomeForMonth(h.incomes, currentYearMonth()).byPerson, [h.incomes]);
   const split = splitMonthlySavings(h.goals, income);
   const thisMonth = depositsByPerson(h.deposits, currentYearMonth());
 
@@ -105,7 +107,7 @@ export default function SavingsPage() {
               return (
                 <Card key={g.id}>
                   <div className="flex items-start gap-4">
-                    <ProgressRing value={progress} size={92} stroke={10} color={g.color}>
+                    <ProgressRing value={progress} size={92} stroke={10} color={goalColor(g.color)}>
                       <span className="font-display text-lg font-bold">{formatPercent(progress * 100)}</span>
                     </ProgressRing>
                     <div className="min-w-0 flex-1 pt-1">
@@ -131,7 +133,7 @@ export default function SavingsPage() {
                         <li key={d.id} className="flex items-center gap-2">
                           <Avatar person={d.by} size="sm" />
                           <span className="flex-1 text-muted">{formatDayHeading(d.date)}</span>
-                          <span className={`tabular font-semibold ${d.amount < 0 ? 'text-[#B4482F]' : 'text-primary'}`}>
+                          <span className={`tabular font-semibold ${d.amount < 0 ? 'text-danger' : 'text-primary'}`}>
                             {d.amount > 0 ? '+' : '−'}
                             {formatEuro(Math.abs(d.amount))}
                           </span>

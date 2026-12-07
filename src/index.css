@@ -1,16 +1,19 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-bg: #f5f1ea;
-  --color-card: #ffffff;
-  --color-ink: #1e2622;
-  --color-muted: #5e6660;
-  --color-line: #e4ddd1;
-  --color-primary: #2f5d4a;
-  --color-primary-dark: #1e3f31;
-  --color-accent: #e9a178;
-  --color-tint: #f9e3d4;
-  --color-sage: #a9c3b0;
+  --color-bg: #131416;
+  --color-card: rgb(255 255 255 / 0.055);
+  --color-panel: #1e1f22;
+  --color-ink: #f4f2ef;
+  --color-muted: #a3a09b;
+  --color-line: rgb(255 255 255 / 0.09);
+  --color-primary: #f2611d;
+  --color-primary-dark: #d9531a;
+  --color-on-primary: #141517;
+  --color-accent: #f4d9bf;
+  --color-tint: rgb(242 97 29 / 0.14);
+  --color-sage: #8fd19e;
+  --color-danger: #ff8a7a;
 
   --font-display: 'Bricolage Grotesque', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -21,9 +24,11 @@
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }
+  html {
+    background: var(--color-bg);
+  }
   html,
   body {
-    background: var(--color-bg);
     color: var(--color-ink);
     overflow-x: hidden;
   }
@@ -31,6 +36,18 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     min-height: 100dvh;
+    color-scheme: dark;
+  }
+  /* Warme lichtvlekken achter de glazen kaarten */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background:
+      radial-gradient(420px 320px at 100% -40px, rgb(242 97 29 / 0.26), transparent 70%),
+      radial-gradient(380px 300px at -60px 60%, rgb(107 74 58 / 0.3), transparent 70%);
   }
   /* Voorkomt inzoomen op iOS */
   input,
@@ -58,6 +75,14 @@
     outline: 2px solid var(--color-primary);
     outline-offset: 2px;
   }
+}
+
+.glass {
+  background: rgb(255 255 255 / 0.055);
+  border: 1px solid rgb(255 255 255 / 0.09);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07), 0 18px 40px rgb(0 0 0 / 0.35);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
 }
 
 .tabular {

@@ -9,7 +9,37 @@ export type Income = Record<Person, number>;
 
 export interface Household {
   members: string[];
+  /** V1: vast netto inkomen per persoon. In V2 alleen nog gebruikt voor de eenmalige overzetting. */
   income: Income;
+  /** true zodra het V1-inkomen is omgezet naar inkomstenbronnen */
+  incomeMigrated: boolean;
+}
+
+export type IncomeKind = 'recurring' | 'once';
+export type IncomeFrequency = 'week' | 'maand' | 'kwartaal';
+export type IncomeStatus = 'open' | 'betaald';
+
+/** Een inkomstenbron: terugkerend (salaris, vaste klant) of eenmalig (factuur). */
+export interface IncomeSource {
+  id: string;
+  person: Person;
+  name: string;
+  /** Bedrag zoals ingevuld; bij `vat` is dit inclusief 21% btw */
+  amount: number;
+  /** 21% btw apart zetten: alleen het bedrag zonder btw telt als inkomen */
+  vat: boolean;
+  kind: IncomeKind;
+  /* Terugkerend */
+  frequency?: IncomeFrequency;
+  dayOfMonth?: number;
+  /** `YYYY-MM` – eerste maand */
+  startMonth?: string;
+  active?: boolean;
+  /* Eenmalig */
+  /** `YYYY-MM-DD` – verwachte of ontvangen datum */
+  date?: string;
+  status?: IncomeStatus;
+  createdAt?: number;
 }
 
 export interface FixedCost {

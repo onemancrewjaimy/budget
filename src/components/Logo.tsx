@@ -1,15 +1,14 @@
-import { IconPot } from './Icons';
-
+/** Kop met jullie namen in plaats van een beeldmerk. */
 export function Logo({ size = 'md' }: { size?: 'md' | 'lg' }) {
-  const box = size === 'lg' ? 'h-12 w-12 rounded-[16px]' : 'h-9 w-9 rounded-xl';
-  const icon = size === 'lg' ? 'h-7 w-7' : 'h-5 w-5';
-  const text = size === 'lg' ? 'text-[28px]' : 'text-xl';
+  const lg = size === 'lg';
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <span className={`inline-flex items-center justify-center bg-primary text-white ${box}`}>
-        <IconPot className={icon} />
+    <span className={`inline-flex flex-col ${lg ? 'items-center' : 'items-start'}`}>
+      <span className={`font-semibold uppercase tracking-[0.14em] text-primary ${lg ? 'text-[13px]' : 'text-[11px]'}`}>
+        Nummertje 31
       </span>
-      <span className={`font-display font-bold tracking-tight text-ink ${text}`}>ons potje</span>
+      <span className={`font-display font-bold leading-tight tracking-tight text-ink ${lg ? 'text-[32px]' : 'text-xl'}`}>
+        Jaimy &amp; Manouk
+      </span>
     </span>
   );
 }

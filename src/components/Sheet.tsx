@@ -37,14 +37,14 @@ export function Sheet({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center md:items-center md:p-6">
-      <div className="anim-fade absolute inset-0 bg-ink/40" onClick={onClose} aria-hidden="true" />
+      <div className="anim-fade absolute inset-0 bg-black/60 backdrop-blur-[2px]" onClick={onClose} aria-hidden="true" />
       <div
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="anim-sheet relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[28px] bg-card px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 md:max-w-lg md:rounded-[28px] md:p-7"
+        className="anim-sheet relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-[32px] border-t border-white/10 bg-panel shadow-[inset_0_1px_0_rgb(255_255_255/0.08)] px-5 pb-[calc(1.5rem+env(safe-area-inset-bottom))] pt-3 md:max-w-lg md:rounded-[28px] md:p-7"
       >
-        <div className="mx-auto mb-2 h-1.5 w-10 rounded-full bg-line md:hidden" aria-hidden="true" />
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-primary md:hidden" aria-hidden="true" />
         <div className="mb-5 flex items-center justify-between gap-3">
           <h2 className="font-display text-xl font-bold">{title}</h2>
           <IconButton label="Sluiten" onClick={onClose} className="-mr-2">

@@ -12,8 +12,8 @@ export const ALLOWED_EMAILS = [JAIMY_EMAIL, MANOUK_EMAIL].map((e) => e.toLowerCa
 export const HOUSEHOLD_ID = 'ons-potje';
 
 export const PEOPLE: Record<Person, { name: string; initial: string; color: string; textColor: string }> = {
-  jaimy: { name: 'Jaimy', initial: 'J', color: '#2F5D4A', textColor: '#FFFFFF' },
-  manouk: { name: 'Manouk', initial: 'M', color: '#E9A178', textColor: '#1E2622' },
+  jaimy: { name: 'Jaimy', initial: 'J', color: '#F2611D', textColor: '#141517' },
+  manouk: { name: 'Manouk', initial: 'M', color: '#F4D9BF', textColor: '#141517' },
 };
 
 export const PERSONS: Person[] = ['jaimy', 'manouk'];

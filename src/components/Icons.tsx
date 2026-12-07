@@ -143,3 +143,25 @@ export const IconCalendar = (p: IconProps) => (
     <path d="M4 10h16M9 3v4M15 3v4" />
   </Svg>
 );
+
+export const IconIncome = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M3 17l6-6 4 4 8-8" />
+    <path d="M15 7h6v6" />
+  </Svg>
+);
+
+export const IconRepeat = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M17 2l4 4-4 4" />
+    <path d="M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4" />
+    <path d="M21 13v2a3 3 0 0 1-3 3H3" />
+  </Svg>
+);
+
+export const IconInvoice = (p: IconProps) => (
+  <Svg {...p}>
+    <path d="M6 2.5h9l4.5 4.5v14.5H6z" />
+    <path d="M14.5 2.5V7H19M9 13h7M9 17h4.5" />
+  </Svg>
+);
