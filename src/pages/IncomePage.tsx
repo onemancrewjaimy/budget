@@ -129,7 +129,7 @@ export default function IncomePage() {
                           {s.vat && ' · excl. btw'}
                         </span>
                       </span>
-                      <span className="text-right">
+                      <span className="shrink-0 text-right">
                         <span className="tabular block font-semibold">{formatEuro(netAmount(s))}</span>
                         {!inactive && thisMonth !== netAmount(s) && (
                           <span className="tabular block text-[12px] text-muted">
@@ -168,7 +168,7 @@ export default function IncomePage() {
                           {s.vat && ' · excl. btw'}
                         </span>
                       </span>
-                      <span className="tabular font-semibold">{formatEuro(netAmount(s))}</span>
+                      <span className="tabular shrink-0 font-semibold">{formatEuro(netAmount(s))}</span>
                     </button>
                     <button
                       type="button"
