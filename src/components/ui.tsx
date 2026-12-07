@@ -106,7 +106,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
 }
 
 export const inputClass =
-  'block w-full min-h-12 rounded-2xl border border-line bg-white/[0.06] px-4 text-base text-ink placeholder:text-muted/70 outline-none transition focus:border-primary focus:bg-white/[0.09] focus:ring-2 focus:ring-primary/20';
+  'block w-full min-w-0 min-h-12 rounded-2xl border border-line bg-white/[0.06] px-4 text-base text-ink placeholder:text-muted/70 outline-none transition focus:border-primary focus:bg-white/[0.09] focus:ring-2 focus:ring-primary/20';
 
 export function TextInput({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cx(inputClass, className)} {...rest} />;
